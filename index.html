@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>手で動かす理科図鑑</title>
+<meta name="description" content="小学校・中学校の理科と高校の地学を、手で動かせる3Dで学べる無料の図鑑。ログイン不要で、スマホ・タブレット・パソコンから使えます。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 入口ページ：3つの図鑑を選ぶ。図鑑本体と同じ色と書体 */
+:root{
+  --ink:#0b1316; --card:#101d21; --line:#26373c; --fg:#e4edeb; --muted:#8ea3a1;
+  --amber:#f2a93b; --sea:#4fc3d4; --leaf:#7fb069; --rose:#e5604a;
+  --f-display:"Dela Gothic One","Zen Kaku Gothic New",system-ui,sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+  --f-data:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-body);line-height:1.7}
+.wrap{max-width:1040px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 40px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 48px) max(20px,env(safe-area-inset-left,0px));display:flex;flex-direction:column;gap:40px}
+header{display:flex;flex-direction:column;gap:12px}
+.eyebrow{font:500 12px var(--f-data);letter-spacing:.2em;color:var(--muted);margin:0}
+h1{font:400 clamp(34px,7vw,60px)/1.15 var(--f-display);margin:0;letter-spacing:.03em;text-wrap:balance}
+.lead{font-size:clamp(16px,2.2vw,19px);color:#c6d4d1;max-width:40em;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.chips li{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:14px;color:var(--fg)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.grid{grid-template-columns:1fr}}
+a.card{--c:var(--leaf);display:flex;flex-direction:column;gap:12px;text-decoration:none;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;position:relative;overflow:hidden;transition:transform .15s,border-color .15s}
+a.card:hover,a.card:focus-visible{border-color:var(--c);transform:translateY(-2px)}
+a.card:focus-visible{outline:2px solid var(--c);outline-offset:3px}
+a.card .lv{font:500 13px var(--f-data);letter-spacing:.14em;color:var(--c)}
+a.card h2{font:400 26px/1.25 var(--f-display);margin:0}
+a.card p{margin:0;color:#c6d4d1;font-size:15px}
+a.card .count{display:flex;gap:16px;font:500 13px var(--f-data);color:var(--muted)}
+a.card .count b{display:block;font:500 26px var(--f-data);color:var(--fg)}
+a.card .go{margin-top:auto;align-self:flex-start;font-weight:700;font-size:16px;background:var(--c);color:#0b1316;border-radius:999px;padding:9px 18px}
+a.card svg{position:absolute;right:-18px;top:-18px;width:120px;height:120px;opacity:.18}
+.el{--c:var(--leaf)} .jh{--c:var(--sea)} .hs{--c:var(--amber)}
+section h2.sec{font:700 20px var(--f-body);margin:0 0 12px}
+.how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:860px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.how{grid-template-columns:1fr}}
+.how div{border-top:2px solid var(--line);padding-top:10px}
+.how b{display:block;font-size:16px;margin-bottom:4px}
+.how span{font-size:14px;color:#c6d4d1}
+.fb{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border:1px solid var(--sea);border-radius:16px;padding:18px 20px}
+.fb p{margin:0;max-width:36em;color:#c6d4d1}
+.fb a{font-weight:700;background:var(--sea);color:#06191c;text-decoration:none;border-radius:999px;padding:10px 18px;white-space:nowrap}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:16px}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}}
+</style>
+
+<div class="wrap">
+  <header>
+    <p class="eyebrow">SCIENCE YOU CAN MOVE · 3D</p>
+    <h1>手で動かす理科図鑑</h1>
+    <p class="lead">教科書の図を、さわって動かせる3Dにしました。断層をずらすと津波が起き、レンズを動かすと像が変わります。ログインなし・無料で、スマホ・タブレット・パソコンから使えます。</p>
+    <ul class="chips"><li>無料</li><li>ログイン不要</li><li>スマホ・タブレット対応</li><li>学習指導要領の全項目</li></ul>
+  </header>
+
+  <nav class="grid" aria-label="図鑑を選ぶ">
+    <a class="card el" href="./shogaku/">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="6" style="color:var(--leaf)"/><path d="M50 18v64M18 50h64" stroke="currentColor" stroke-width="6" style="color:var(--leaf)"/></svg>
+      <span class="lv">小学校 3〜6年</span>
+      <h2>手で動かす<br>小学理科図鑑</h2>
+      <p>物と重さ・光・電気・磁石・空気と水・こん虫や植物・天気・流れる水・月と太陽。</p>
+      <div class="count"><span><b>21</b>単元</span><span><b>37</b>項目</span></div>
+      <span class="go">ひらく</span>
+    </a>
+    <a class="card jh" href="./chugaku/">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><path d="M10 70 Q30 20 50 50 T90 30" fill="none" stroke="currentColor" stroke-width="6" style="color:var(--sea)"/></svg>
+      <span class="lv">中学校 1〜3年</span>
+      <h2>手で動かす<br>中学理科図鑑</h2>
+      <p>光・音・力・電流・化学変化・イオン・細胞と遺伝・天気・地震と火山・天体の動き。</p>
+      <div class="count"><span><b>27</b>単元</span><span><b>40</b>項目</span></div>
+      <span class="go">ひらく</span>
+    </a>
+    <a class="card hs" href="./chigaku/">
+      <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="6" style="color:var(--amber)"/><circle cx="50" cy="50" r="18" fill="currentColor" style="color:var(--amber)"/></svg>
+      <span class="lv">高校 地学基礎・地学</span>
+      <h2>手で動かす<br>地学図鑑</h2>
+      <p>地球の内部・プレート・地震と津波・火山・地層と化石・大気と海洋・恒星と宇宙。</p>
+      <div class="count"><span><b>25</b>単元</span><span><b>37</b>項目</span></div>
+      <span class="go">ひらく</span>
+    </a>
+  </nav>
+
+  <section>
+    <h2 class="sec">使い方</h2>
+    <div class="how">
+      <div><b>1. 単元を選ぶ</b><span>左上のボタンから、学年ごとの単元一覧をひらけます。</span></div>
+      <div><b>2. 動かして見る</b><span>指やマウスでドラッグすると回転、2本指やホイールでズーム。2回タップでそこを中心にできます。</span></div>
+      <div><b>3. 条件を変える</b><span>右（スマホでは下）のパネルのボタンやスライダーで、実験の条件を変えられます。</span></div>
+      <div><b>4. 文字の大きさ</b><span>上の「中・大・特大」で、文字の大きさを変えられます。</span></div>
+    </div>
+  </section>
+
+  <section class="fb">
+    <p>「わかりにくい」「まちがいを見つけた」「こんな動きがほしい」などの意見をお待ちしています。図鑑の中の「意見を送る」ボタンからも送れます。</p>
+    <a href="https://docs.google.com/forms/d/e/1FAIpQLSfLMGMa20oGSrX0KlFaYoCzSdn1ohmjFKZb23-PT3-uJqcgXw/viewform" target="_blank" rel="noopener">意見を送る</a>
+  </section>
+
+  <footer>3Dの動きは、しくみをわかりやすくするための簡易モデルです。実際の大きさや速さとはちがうところがあります。</footer>
+</div>
+</html>
