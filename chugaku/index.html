@@ -248,6 +248,7 @@ const SITE = {
       { t: '動物のからだのつくりとなかま', id: 'animals' } ] },
     { name: '身のまわりの物質', items: [
       { t: '物質の性質と密度', id: 'matter' },
+      { t: '密度の公式（密度＝質量÷体積）', id: 'density' },
       { t: '気体の発生と性質', id: 'reaction' },
       { t: '水溶液・溶解度と再結晶', id: 'solution' },
       { t: '状態変化と粒子のようす', id: 'matter' } ] },
@@ -274,6 +275,8 @@ const SITE = {
       { t: '回路と電流・電圧、オームの法則', id: 'circuit' },
       { t: '電流と磁界・モーター・電磁誘導', id: 'magnet' } ] },
     { name: '気象とその変化', items: [
+      { t: '圧力の公式（圧力＝力÷面積）', id: 'pressure' },
+      { t: '湿度の公式と露点', id: 'humidity' },
       { t: '湿度と雲のでき方', id: 'cloud' },
       { t: '前線と天気の変化', id: 'weather' },
       { t: '日本の天気と季節風', id: 'cloud' } ] } ] },
@@ -288,7 +291,8 @@ const SITE = {
     { name: '運動とエネルギー', items: [
       { t: '水圧と浮力・力の合成と分解', id: 'force' },
       { t: '物体の運動', id: 'motion' },
-      { t: '仕事とエネルギー', id: 'motion' } ] },
+      { t: '仕事とエネルギー', id: 'motion' },
+      { t: '仕事の公式と仕事の原理', id: 'work' } ] },
     { name: '地球と宇宙', items: [
       { t: '天体の日周運動', id: 'sky' },
       { t: '季節の変化と年周運動', id: 'seasons' },
@@ -297,8 +301,15 @@ const SITE = {
       { t: '太陽のすがた', id: 'sun' } ] },
     { name: '自然と人間', items: [
       { t: '食物連鎖と生態系のつり合い', id: 'ecosystem' },
-      { t: '炭素の循環と分解者', id: 'ecosystem' } ] } ] }
-  ]
+      { t: '炭素の循環と分解者', id: 'ecosystem' } ] } ] },
+  { course: '公式を3Dで', chapters: [
+    { name: '計算の公式が「なぜそうなるか」を見る', items: [
+      { t: '密度 ＝ 質量 ÷ 体積（中1）', id: 'density' },
+      { t: '圧力 ＝ 力 ÷ 面積（中2）', id: 'pressure' },
+      { t: '湿度 ＝ 水蒸気量 ÷ 飽和水蒸気量 × 100（中2）', id: 'humidity' },
+      { t: 'オームの法則 電圧 ＝ 抵抗 × 電流（中2）', id: 'circuit' },
+      { t: '仕事 ＝ 力 × 距離・仕事の原理（中3）', id: 'work' } ] } ] }
+]
 };
 
 </script>
@@ -5205,6 +5216,343 @@ Lab.register({
     <p class="key">中心核で、4個の水素原子核から1個のヘリウム原子核ができる核融合反応がエネルギー源。</p>
     <p class="note">核融合でへった質量が、莫大なエネルギーになります。エネルギーは<strong>放射層</strong>では光としてぶつかりながら少しずつ（数十万年かけて）、<strong>対流層</strong>ではガスの対流によって表面まで運ばれます。</p>
   </div>`,
+  init, update
+});
+})();
+
+</script>
+<script>
+/* ===== 単元：密度（公式を3Dで：密度 ＝ 質量 ÷ 体積） ===== */
+(() => {
+const { V } = Lab;
+// 物質：名前, 密度 g/cm³, 色, 不透明度
+const MAT = {
+  wood: ['木（スギ）', 0.40, 0xb88a5a, 1], ice: ['氷', 0.92, 0xcfe8f2, 0.8], alum: ['アルミニウム', 2.70, 0xc9d1d3, 1],
+  iron: ['鉄', 7.87, 0x6f7476, 1], copper: ['銅', 8.96, 0xc87533, 1], gold: ['金', 19.32, 0xe8c14a, 1],
+};
+const S = { mat: 'iron', n: 2 };
+let g0, block, marks, unit, scaleTop, fBig, fNum, unitL, massL, sample, waterL;
+const fmt = (x, d = 1) => x.toFixed(d);
+
+function buildBlock() {
+  block.clear();
+  const [, d, col, op] = MAT[S.mat], n = S.n;
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) for (let k = 0; k < n; k++) {
+    const c = Lab.mesh(new THREE.BoxGeometry(0.94, 0.94, 0.94), col, op < 1 ? { opacity: op } : {});
+    c.position.set(i - (n - 1) / 2, j + 0.5, k - (n - 1) / 2);
+    block.add(c);
+  }
+  // 手前の角の 1 cm³ だけ光らせて「1 cm³ あたり」を見せる
+  unit.material.color.setHex(col);
+  unit.position.set(-(n - 1) / 2 - 0.02, (n - 1) + 0.5 + 0.02, (n - 1) / 2 + 0.02);
+  unitL.position.set(unit.position.x - 1.6, unit.position.y + 0.9, unit.position.z + 0.6);
+  Lab.relabel(unitL, `1 cm³ あたり ${fmt(d, 2)} g ＝ 密度`, '#f2a93b', 0.55);
+  const vol = n ** 3, m = d * vol;
+  Lab.relabel(massL, `質量 ${fmt(m)} g`, '#9ff0ff', 0.7);
+  Lab.relabel(fNum, `${fmt(m)} g ÷ ${vol} cm³ ＝ ${fmt(d, 2)} g/cm³`, '#f2a93b', 0.75);
+  $('dn-m').textContent = `${fmt(m)} g`; $('dn-v').textContent = `${vol} cm³`; $('dn-d').textContent = `${fmt(d, 2)} g/cm³`;
+  sample.material.color.setHex(col); sample.material.opacity = op; sample.material.transparent = op < 1;
+  const floats = d < 1;
+  Lab.relabel(waterL, floats ? `水に浮く（${fmt(d, 2)} ＜ 水 1.00）` : `水にしずむ（${fmt(d, 2)} ＞ 水 1.00）`, floats ? '#9ff0ff' : '#e5604a', 0.55);
+  $('dn-w').textContent = floats ? '浮く' : 'しずむ';
+}
+
+function init(g) {
+  g0 = g;
+  // はかり
+  const base = Lab.mesh(new THREE.BoxGeometry(5.4, 0.5, 5.4), 0x2b3a3f); base.position.y = -0.25; g.add(base);
+  scaleTop = Lab.mesh(new THREE.BoxGeometry(5, 0.1, 5), 0xd9d2c3); scaleTop.position.y = 0.05; g.add(scaleTop);
+  const disp = Lab.mesh(new THREE.BoxGeometry(2.4, 0.5, 0.1), 0x0f1a1e); disp.position.set(0, -0.25, 2.72); g.add(disp);
+  massL = Lab.put(g, '', '#9ff0ff', 0, -1.1, 2.9, 0.7);
+  block = new THREE.Group(); block.position.y = 0.1; g.add(block);
+  unit = Lab.mesh(new THREE.BoxGeometry(1, 1, 1), 0xffffff, { opacity: 0.0 });
+  unit.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.02, 1.02, 1.02)), new THREE.LineBasicMaterial({ color: 0xf2a93b })));
+  marks = new THREE.Group(); marks.position.y = 0.1; g.add(marks);   // block.clear() で消えないよう別のグループに
+  marks.add(unit);
+  unitL = Lab.put(marks, '', '#f2a93b', 0, 0, 0, 0.55);
+  // 公式（3Dの中に大きく）
+  fBig = Lab.put(g, '密度 ＝ 質量 ÷ 体積', '#e4edeb', 2.5, 7.2, 0, 1.0);
+  fNum = Lab.put(g, '', '#f2a93b', 2.5, 6.1, 0, 0.75);
+  // 水そう：同じ物質のかたまりを入れると浮く・しずむ
+  const tank = Lab.mesh(new THREE.BoxGeometry(4, 4.6, 4), 0x2f8fb0, { opacity: 0.18 }); tank.position.set(7, 2.3, 0); g.add(tank);
+  const water = Lab.mesh(new THREE.BoxGeometry(3.9, 3.4, 3.9), 0x2f8fb0, { opacity: 0.35 }); water.position.set(7, 1.7, 0); g.add(water);
+  sample = Lab.mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), 0x6f7476); sample.position.set(7, 4, 0); g.add(sample);
+  waterL = Lab.put(g, '', '#9ff0ff', 7, 5.3, 0, 0.55);
+  Lab.put(g, '水', '#9ff0ff', 8.6, 0.5, 2.1, 0.5);
+  for (let i = 0; i <= 4; i++) g.add(Lab.line([V(-2.6 + i, 0.11, 2.6), V(-2.6 + i, 0.11, 2.8)], 0x8ea3a1));
+  Lab.put(g, '1目もり ＝ 1 cm', '#8ea3a1', -1.2, 0.2, 3.4, 0.45);
+
+  Lab.pressGroup('#dn-mat .btn[data-v]', v => { S.mat = v; buildBlock(); });
+  Lab.bindRange('dn-n', v => { S.n = v; $('dn-n-o').textContent = `${v} cm × ${v} cm × ${v} cm`; buildBlock(); });
+}
+function update(dt) {
+  const d = MAT[S.mat][1], top = 3.4;                       // 水面の高さ
+  const y = d < 1 ? top - 1.4 * d + 0.7 : 0.7;               // 浮く物は密度の割合だけ沈む
+  sample.position.y += (y - sample.position.y) * Math.min(1, dt * (d < 1 ? 3 : 1.5));
+}
+
+Lab.register({
+  id: 'density', title: '密度（公式）', code: 'DENSITY', course: '',
+  view: { pos: new THREE.Vector3(3, 7, 15), target: new THREE.Vector3(3, 2.8, 0), min: 5, max: 40 },
+  panel: `
+  <div class="seg three" id="dn-mat"><button class="btn" data-v="wood" aria-pressed="false">木</button><button class="btn" data-v="ice" aria-pressed="false">氷</button><button class="btn" data-v="alum" aria-pressed="false">アルミ</button><button class="btn" data-v="iron" aria-pressed="true">鉄</button><button class="btn" data-v="copper" aria-pressed="false">銅</button><button class="btn" data-v="gold" aria-pressed="false">金</button></div>
+  <div class="field"><div class="top"><label for="dn-n">かたまりの大きさ</label><output id="dn-n-o"></output></div><input type="range" id="dn-n" min="1" max="4" step="1" value="2"></div>
+  <div class="stats"><div><small>質量</small><b id="dn-m">—</b></div><div><small>体積</small><b id="dn-v">—</b></div><div><small>密度</small><b id="dn-d">—</b></div><div><small>水に入れると</small><b id="dn-w">—</b></div></div>
+  <p class="key">密度 ＝ 質量 ÷ 体積（単位 g/cm³）。1 cm³ あたりの質量のこと。</p>
+  <p class="note">かたまりを大きくすると、質量も体積も同じ割合でふえるので、<strong>密度は変わりません</strong>。密度は物質ごとに決まっているので、物質を見分ける手がかりになります。水（1.00 g/cm³）より密度が小さい物は水に浮き、大きい物はしずみます。木の密度は種類によってちがい、ここではスギのおよその値です。</p>`,
+  init, update
+});
+})();
+
+</script>
+<script>
+/* ===== 単元：圧力（公式を3Dで：圧力 ＝ 力 ÷ 面積） ===== */
+(() => {
+const { V } = Lab;
+// れんが 20 cm × 10 cm × 5 cm、1個 2 kg（約 20 N）。画面では 1 単位 ＝ 5 cm
+const FACE = {   // 下にする面：画面上の大きさ [x, y(高さ), z]、面積 m²、名前
+  big: [[4, 1, 2], 0.02, '広い面（20 cm × 10 cm）'],
+  mid: [[4, 2, 1], 0.01, '中くらいの面（20 cm × 5 cm）'],
+  small: [[2, 4, 1], 0.005, 'せまい面（10 cm × 5 cm）'],
+};
+const S = { face: 'big', n: 1, dent: 0 };
+const SW = 9, SD = 6, SH = 2.4, NX = 72, NZ = 48;           // スポンジ
+let sponge, top0, bricks = [], area, fArrow, fL, aL, fBig, fNum;
+
+function target() { const [, a] = FACE[S.face], F = 20 * S.n; return { F, A: a, P: F / a }; }
+function info() {
+  const { F, A, P } = target();
+  Lab.relabel(fNum, `${F} N ÷ ${A} m² ＝ ${P.toLocaleString()} Pa`, '#f2a93b', 0.75);
+  Lab.relabel(fL, `力（重さ）${F} N`, '#e5604a', 0.6);
+  Lab.relabel(aL, `面積 ${A} m²`, '#f2a93b', 0.55);
+  $('pr-F').textContent = `${F} N`; $('pr-A').textContent = `${A} m²（${FACE[S.face][2].split('（')[1].replace('）', '')}）`;
+  $('pr-P').textContent = `${P.toLocaleString()} Pa`;
+  const [sz] = FACE[S.face];
+  bricks.forEach((b, i) => { b.visible = i < S.n; b.scale.set(sz[0], sz[1], sz[2]); });
+  area.scale.set(sz[0], 1, sz[2]);
+}
+function init(g) {
+  const geo = new THREE.BoxGeometry(SW, SH, SD, NX, 1, NZ);
+  sponge = Lab.mesh(geo, 0xe8c86a); sponge.position.y = -SH / 2; g.add(sponge);
+  top0 = Float32Array.from(geo.attributes.position.array);
+  const table = Lab.mesh(new THREE.BoxGeometry(SW + 2, 0.4, SD + 2), 0x3b4a44); table.position.y = -SH - 0.2; g.add(table);
+  for (let i = 0; i < 3; i++) {
+    const b = Lab.mesh(new THREE.BoxGeometry(1, 1, 1), 0xb5563b);
+    b.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1, 1, 1)), new THREE.LineBasicMaterial({ color: 0x7a3322 })));
+    g.add(b); bricks.push(b);
+  }
+  area = Lab.mesh(new THREE.PlaneGeometry(1, 1), 0xf2a93b, { opacity: 0.55 }); area.rotation.x = -Math.PI / 2; g.add(area);
+  fArrow = Lab.arrow(V(0, -1, 0), V(), 2.5, 0xe5604a, 0.6, 0.45); g.add(fArrow);
+  fL = Lab.put(g, '', '#e5604a', 0, 0, 0, 0.6); aL = Lab.put(g, '', '#f2a93b', 0, 0, 0, 0.55);
+  fBig = Lab.put(g, '圧力 ＝ 力 ÷ 面積', '#e4edeb', 0, 14.6, 0, 1.0);
+  fNum = Lab.put(g, '', '#f2a93b', 0, 13.5, 0, 0.75);
+  Lab.put(g, 'スポンジ', '#e8c86a', -SW / 2 + 1.2, -SH - 0.9, SD / 2, 0.5);
+  Lab.modes('#pr-face', {}, v => { S.face = v; info(); });
+  Lab.bindRange('pr-n', v => { S.n = v; $('pr-n-o').textContent = `${v} 個（1個 20 N）`; info(); });
+}
+function update(dt) {
+  const { P } = target(), [sz] = FACE[S.face];
+  const want = 1.9 * (1 - Math.exp(-P / 3500));                // 圧力が大きいほど深くしずむ（スポンジの見た目）
+  S.dent += (want - S.dent) * Math.min(1, dt * 4);
+  const pos = sponge.geometry.attributes.position, a = pos.array, hx = sz[0] / 2, hz = sz[2] / 2;
+  for (let i = 0; i < a.length; i += 3) {
+    if (top0[i + 1] < SH / 2 - 0.001) continue;                 // 上の面だけ動かす
+    const x = top0[i], z = top0[i + 2];
+    const dx = Math.max(0, Math.abs(x) - hx), dz = Math.max(0, Math.abs(z) - hz), r = Math.hypot(dx, dz);
+    a[i + 1] = top0[i + 1] - S.dent * Math.exp(-((r / 0.45) ** 2));
+  }
+  pos.needsUpdate = true; sponge.geometry.computeVertexNormals();
+  const y0 = -S.dent;
+  let y = y0;
+  bricks.forEach((b, i) => { if (!b.visible) return; b.position.set(0, y + sz[1] / 2, 0); y += sz[1]; });
+  area.position.set(0, y0 + 0.02, 0);
+  fArrow.position.set(0, y + 3.2, 0); fArrow.setLength(2.6, 0.6, 0.45);
+  fBig.position.y = y + 6.4; fNum.position.y = y + 5.3;
+  fL.position.set(2.6, y + 2.2, 0); aL.position.set(sz[0] / 2 + 2.2, y0 + 0.4, sz[2] / 2 + 0.6);
+}
+
+Lab.register({
+  id: 'pressure', title: '圧力（公式）', code: 'PRESSURE', course: '',
+  view: { pos: new THREE.Vector3(7, 9, 20), target: new THREE.Vector3(0, 5, 0), min: 5, max: 40 },
+  panel: `
+  <div class="seg three" id="pr-face"><button class="btn" data-v="big" aria-pressed="true">広い面を下</button><button class="btn" data-v="mid" aria-pressed="false">中くらいの面</button><button class="btn" data-v="small" aria-pressed="false">せまい面を下</button></div>
+  <div class="field"><div class="top"><label for="pr-n">れんがの数</label><output id="pr-n-o"></output></div><input type="range" id="pr-n" min="1" max="3" step="1" value="1"></div>
+  <div class="stats"><div><small>面をおす力</small><b id="pr-F">—</b></div><div><small>ふれ合う面積</small><b id="pr-A" style="font-size:calc(var(--k)*13px)">—</b></div><div style="grid-column:1/-1"><small>圧力</small><b id="pr-P">—</b></div></div>
+  <p class="key">圧力 ＝ 面を垂直におす力 ÷ 力がはたらく面積（単位 Pa ＝ N/m²）</p>
+  <p class="note">同じれんがでも、<strong>せまい面を下にするほど圧力が大きく</strong>、スポンジは深くしずみます。れんがを重ねて力を大きくしても、圧力は大きくなります。雪の上でスキー板をはくとしずみにくいのは面積を大きくして圧力を小さくしているから、くぎの先がとがっているのは面積を小さくして圧力を大きくしているからです。1 Pa は 1 m² あたり 1 N の力です。</p>`,
+  init, update
+});
+})();
+
+</script>
+<script>
+/* ===== 単元：湿度（公式を3Dで：湿度 ＝ 水蒸気量 ÷ 飽和水蒸気量 × 100） ===== */
+(() => {
+const { V } = Lab;
+// 飽和水蒸気量 g/m³（気温 °C ごと）
+const SAT = [[0, 4.8], [5, 6.8], [10, 9.4], [15, 12.8], [20, 17.3], [25, 23.1], [30, 30.4], [35, 39.6]];
+const sat = T => { for (let i = 0; i < SAT.length - 1; i++) { const [a, x] = SAT[i], [b, y] = SAT[i + 1]; if (T <= b) return x + (y - x) * (T - a) / (b - a); } return SAT[SAT.length - 1][1]; };
+const dew = w => { for (let i = 0; i < SAT.length - 1; i++) { const [a, x] = SAT[i], [b, y] = SAT[i + 1]; if (w <= y) return a + (b - a) * (w - x) / (y - x); } return 35; };
+const K = 0.2, R = 1.7;                                        // 1 g ＝ 高さ 0.2、コップの半径
+const S = { T: 20, w: 9.4, cap: 17.3, fill: 9.4, drops: [] };
+let glass, water, rim, fBig, fNum, capL, wL, stateL, dropMeshes = [], dish, thermo;
+
+function info() {
+  const c = sat(S.T), h = Math.min(100, S.w / c * 100), over = S.w > c;
+  Lab.relabel(fNum, `${Math.min(S.w, c).toFixed(1)} g ÷ ${c.toFixed(1)} g × 100 ＝ ${h.toFixed(0)} %`, '#f2a93b', 0.75);
+  Lab.relabel(capL, `飽和水蒸気量 ${c.toFixed(1)} g（${S.T} ℃）`, '#e4edeb', 0.55);
+  Lab.relabel(wL, `水蒸気量 ${Math.min(S.w, c).toFixed(1)} g`, '#9ff0ff', 0.55);
+  Lab.relabel(stateL, over ? `露点 ${dew(S.w).toFixed(0)} ℃ より下がった → 入りきらない水が水てきに` : `あと ${(c - S.w).toFixed(1)} g ふくむことができる`, over ? '#e5604a' : '#8ea3a1', 0.55);
+  $('hm-h').textContent = `${h.toFixed(0)} %`; $('hm-c').textContent = `${c.toFixed(1)} g/m³`; $('hm-d').textContent = `${dew(S.w).toFixed(1)} ℃`;
+  $('hm-s').textContent = over ? `${(S.w - c).toFixed(1)} g が水てきに` : 'なし';
+}
+function init(g) {
+  const floor = Lab.mesh(new THREE.CylinderGeometry(4.2, 4.2, 0.3, 48), 0x2b3a3f); floor.position.y = -0.15; g.add(floor);
+  glass = Lab.mesh(new THREE.CylinderGeometry(R, R, 1, 48, 1, true), 0xcfe8f2, { opacity: 0.22, side: THREE.DoubleSide }); g.add(glass);
+  rim = Lab.mesh(new THREE.TorusGeometry(R, 0.05, 8, 48), 0xe4edeb); rim.rotation.x = Math.PI / 2; g.add(rim);
+  const bottom = Lab.mesh(new THREE.CircleGeometry(R, 48), 0xcfe8f2, { opacity: 0.3 }); bottom.rotation.x = -Math.PI / 2; bottom.position.y = 0.01; g.add(bottom);
+  water = Lab.mesh(new THREE.CylinderGeometry(R - 0.05, R - 0.05, 1, 48), 0x4fc3d4, { opacity: 0.75 }); g.add(water);
+  for (let gm = 5; gm <= 40; gm += 5) { const y = gm * K; g.add(Lab.line([V(R + 0.05, y, 0), V(R + 0.45, y, 0)], 0x8ea3a1)); const l = Lab.label(`${gm} g`, '#8ea3a1', 0.4); l.position.set(R + 1.1, y, 0); g.add(l); }
+  dish = Lab.mesh(new THREE.CylinderGeometry(3.6, 3.4, 0.12, 48), 0x4fc3d4, { opacity: 0.0 }); dish.position.y = 0.06; g.add(dish);
+  for (let i = 0; i < 40; i++) { const d = Lab.mesh(new THREE.SphereGeometry(0.11, 10, 8), 0x9ff0ff); d.visible = false; g.add(d); dropMeshes.push(d); }
+  // 温度計
+  thermo = Lab.mesh(new THREE.CylinderGeometry(0.12, 0.12, 1, 12), 0xe5604a); g.add(thermo);
+  const tube = Lab.mesh(new THREE.CylinderGeometry(0.2, 0.2, 7.4, 12, 1, true), 0xe4edeb, { opacity: 0.25 }); tube.position.set(-3.6, 3.7, 0); g.add(tube);
+  const bulb = Lab.mesh(new THREE.SphereGeometry(0.32, 16, 12), 0xe5604a); bulb.position.set(-3.6, 0, 0); g.add(bulb);
+  fBig = Lab.put(g, '湿度 ＝ 水蒸気量 ÷ 飽和水蒸気量 × 100', '#e4edeb', 0, 11, 0, 0.9);
+  fNum = Lab.put(g, '', '#f2a93b', 0, 10, 0, 0.75);
+  capL = Lab.put(g, '', '#e4edeb', 0, 0, 0, 0.55); wL = Lab.put(g, '', '#9ff0ff', 0, 0, 0, 0.55); stateL = Lab.put(g, '', '#8ea3a1', 0, -1.1, 2.6, 0.55);
+  Lab.put(g, '空気 1 m³ に入る水蒸気を、コップの水にたとえると…', '#8ea3a1', 0, 9.1, 0, 0.5);
+  Lab.bindRange('hm-T', v => { S.T = v; $('hm-T-o').textContent = `${v} ℃`; info(); });
+  Lab.bindRange('hm-w', v => { S.w = v; $('hm-w-o').textContent = `${v.toFixed(1)} g/m³`; info(); });
+}
+function update(dt) {
+  const c = sat(S.T);
+  S.cap += (c - S.cap) * Math.min(1, dt * 3);
+  const want = Math.min(S.w, S.cap);
+  S.fill += (want - S.fill) * Math.min(1, dt * 3);
+  const H = Math.max(0.05, S.cap * K), F = Math.max(0.02, S.fill * K);
+  glass.scale.y = H; glass.position.y = H / 2; rim.position.y = H;
+  water.scale.y = F; water.position.y = F / 2;
+  capL.position.set(-R - 2.4, H + 0.4, 0); wL.position.set(0, F / 2, R + 0.6);
+  const tH = 0.2 + S.T / 35 * 7; thermo.scale.y = tH; thermo.position.set(-3.6, tH / 2, 0);
+  // 入りきらない分は、ふちからこぼれて水てきになる
+  const over = S.w - S.cap;
+  if (over > 0.05 && Math.random() < Math.min(0.9, over * 0.15)) {
+    const d = dropMeshes.find(m => !m.visible);
+    if (d) { const a = Math.random() * Math.PI * 2; d.position.set(Math.cos(a) * (R + 0.05), H, Math.sin(a) * (R + 0.05)); d.userData.v = V(Math.cos(a) * 0.8, 0, Math.sin(a) * 0.8); d.visible = true; }
+  }
+  for (const d of dropMeshes) {
+    if (!d.visible) continue;
+    d.userData.v.y -= 9 * dt; d.position.addScaledVector(d.userData.v, dt);
+    if (d.position.y < 0.1) d.visible = false;
+  }
+  dish.material.opacity = Math.max(0, Math.min(0.6, over * 0.08)); dish.material.transparent = true;
+}
+
+Lab.register({
+  id: 'humidity', title: '湿度（公式）', code: 'HUMIDITY', course: '',
+  view: { pos: new THREE.Vector3(4, 7, 17), target: new THREE.Vector3(0, 4.5, 0), min: 5, max: 40 },
+  panel: `
+  <div class="field"><div class="top"><label for="hm-T">気温</label><output id="hm-T-o"></output></div><input type="range" id="hm-T" min="0" max="35" step="1" value="20"></div>
+  <div class="field"><div class="top"><label for="hm-w">空気 1 m³ にふくまれる水蒸気の量</label><output id="hm-w-o"></output></div><input type="range" id="hm-w" min="2" max="30" step="0.1" value="9.4"></div>
+  <div class="stats"><div><small>湿度</small><b id="hm-h">—</b></div><div><small>飽和水蒸気量</small><b id="hm-c">—</b></div><div><small>露点</small><b id="hm-d">—</b></div><div><small>水てき（凝結）</small><b id="hm-s">—</b></div></div>
+  <p class="key">湿度〔%〕＝ 空気 1 m³ 中の水蒸気量 ÷ その気温の飽和水蒸気量 × 100</p>
+  <p class="note">コップの大きさが<strong>飽和水蒸気量</strong>（その気温で空気 1 m³ がふくむことのできる水蒸気の最大量）、中の水が<strong>水蒸気量</strong>です。気温が下がるとコップが小さくなり、湿度が上がります。コップより水が多くなる温度が<strong>露点</strong>で、入りきらない分が水てき（露・雲・霧）になります。飽和水蒸気量は教科書の表の値を使っています。</p>`,
+  init, update
+});
+})();
+
+</script>
+<script>
+/* ===== 単元：仕事と仕事の原理（公式を3Dで：仕事 ＝ 力 × 力の向きに動いた距離） ===== */
+(() => {
+const { V } = Lab;
+// 重さ 20 N の荷物を 1 m 持ち上げる。画面では 1 m ＝ 4 単位。滑車の重さ・まさつは考えない
+const U = 4, W0 = 20;
+const MODE = { direct: [20, 1, 'そのまま持ち上げる'], pulley: [10, 2, '動滑車を使う'], slope: [10, 2, '斜面（30°）を使う'] };
+const S = { mode: 'direct', p: 0, playing: false };
+const G = {}, M = {};
+let fBig, fNum, hL;
+const C30 = Math.cos(Math.PI / 6), S30 = Math.sin(Math.PI / 6);
+
+const box = (g) => { const b = Lab.mesh(new THREE.BoxGeometry(1.4, 1.4, 1.4), 0xb8a46a); b.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(1.4, 1.4, 1.4)), new THREE.LineBasicMaterial({ color: 0x6b5e33 }))); g.add(b); return b; };
+const hand = (g) => { const h = Lab.mesh(new THREE.SphereGeometry(0.35, 16, 12), 0xf2a93b); g.add(h); return h; };
+function ruler(g, x, y0, meters, z = 0) {
+  g.add(Lab.line([V(x, y0, z), V(x, y0 + meters * U, z)], 0x8ea3a1));
+  for (let m = 0; m <= meters; m += 0.5) { g.add(Lab.line([V(x - 0.15, y0 + m * U, z), V(x + 0.15, y0 + m * U, z)], 0x8ea3a1)); if (m % 1 === 0) Lab.put(g, `${m} m`, '#8ea3a1', x - 0.8, y0 + m * U, z, 0.4); }
+}
+function init(g) {
+  for (const k of Object.keys(MODE)) { G[k] = new THREE.Group(); g.add(G[k]); M[k] = {}; }
+  const floor = Lab.mesh(new THREE.BoxGeometry(18, 0.3, 6), 0x3b4a44); floor.position.y = -0.15; g.add(floor);
+  // そのまま
+  { const m = M.direct, gg = G.direct; m.box = box(gg); m.rope = Lab.line([V(), V()], 0xe4edeb); gg.add(m.rope); m.hand = hand(gg); ruler(gg, 2.2, 0, 2); }
+  // 動滑車：天井にとめたひもが滑車を通り、手で上に引く
+  { const m = M.pulley, gg = G.pulley; m.box = box(gg);
+    const ceil = Lab.mesh(new THREE.BoxGeometry(4, 0.3, 1.4), 0x5b4c45); ceil.position.set(-0.4, 15.2, 0); gg.add(ceil);
+    m.wheel = Lab.mesh(new THREE.TorusGeometry(0.7, 0.12, 10, 32), 0xc9d1d3); gg.add(m.wheel);
+    m.hang = Lab.line([V(), V()], 0xc9d1d3); gg.add(m.hang);
+    m.ropeL = Lab.line([V(), V()], 0xe4edeb); m.ropeR = Lab.line([V(), V()], 0xe4edeb); gg.add(m.ropeL, m.ropeR); m.hand = hand(gg);
+    ruler(gg, 2.4, 0, 3); Lab.put(gg, '動滑車', '#c9d1d3', -2, 3, 0, 0.5); }
+  // 斜面 30°：高さ 1 m、斜面の長さ 2 m
+  { const m = M.slope, gg = G.slope; const L = 2 * U, H = 1 * U, B = L * C30;
+    const sh = new THREE.Shape(); sh.moveTo(-B, 0); sh.lineTo(0, H); sh.lineTo(0, 0); sh.lineTo(-B, 0);
+    const wedge = new THREE.Mesh(new THREE.ExtrudeGeometry(sh, { depth: 2.4, bevelEnabled: false }), new THREE.MeshLambertMaterial({ color: 0x7a8c6a })); wedge.position.z = -1.2; gg.add(wedge);
+    m.box = box(gg); m.rope = Lab.line([V(), V()], 0xe4edeb); gg.add(m.rope); m.hand = hand(gg);
+    gg.add(Lab.line([V(0.4, 0, 0), V(0.4, H, 0)], 0x8ea3a1, 0.8, true)); Lab.put(gg, '高さ 1 m', '#8ea3a1', 1.5, H / 2, 0, 0.45);
+    Lab.put(gg, '斜面の長さ 2 m', '#8ea3a1', -B / 2 - 0.8, H / 2 + 1.1, 1.3, 0.45);
+    gg.position.x = B / 2 - 1; }
+  for (const k of Object.keys(MODE)) { const m = M[k]; m.arrow = Lab.arrow(V(0, 1, 0), V(), 2, 0xe5604a, 0.5, 0.35); G[k].add(m.arrow); m.fL = Lab.put(G[k], '', '#e5604a', 0, 0, 0, 0.55); }
+  fBig = Lab.put(g, '仕事 ＝ 力 × 力の向きに動いた距離', '#e4edeb', 0, 19, 0, 0.9);
+  fNum = Lab.put(g, '', '#f2a93b', 0, 17.9, 0, 0.75);
+  hL = Lab.put(g, '', '#9ff0ff', 0, 16.9, 0, 0.55);
+  Lab.modes('#wk-mode', G, v => { S.mode = v; S.p = 0; S.playing = false; layout(); });
+  $('wk-go').onclick = () => { S.p = 0; S.playing = true; };
+  G.pulley.visible = G.slope.visible = false;
+  layout();
+}
+function layout() {
+  const [F, D, name] = MODE[S.mode], p = S.p, m = M[S.mode], rise = p * U;
+  if (S.mode === 'direct') {
+    m.box.position.set(0, 0.7 + rise, 0); m.hand.position.set(0, 5.5 + rise, 0);
+    Lab.setLine(m.rope, [V(0, 1.4 + rise, 0), m.hand.position.clone()]);
+    m.arrow.position.copy(m.hand.position); m.arrow.setDirection(V(0, 1, 0));
+  } else if (S.mode === 'pulley') {
+    m.box.position.set(0, 0.7 + rise, 0);
+    const wy = 3.2 + rise; m.wheel.position.set(0, wy, 0);
+    Lab.setLine(m.hang, [V(0, 1.4 + rise, 0), V(0, wy - 0.7, 0)]);
+    Lab.setLine(m.ropeL, [V(-0.7, 15.05, 0), V(-0.7, wy, 0)]);
+    m.hand.position.set(0.7, 7 + 2 * rise, 0);                 // 手は荷物の 2 倍動く
+    Lab.setLine(m.ropeR, [V(0.7, wy, 0), m.hand.position.clone()]);
+    m.arrow.position.copy(m.hand.position); m.arrow.setDirection(V(0, 1, 0));
+  } else {
+    const dir = V(C30, S30, 0), nrm = V(-S30, C30, 0), B = 2 * U * C30;
+    const s0 = V(-B, 0, 0).addScaledVector(nrm, 0.7);
+    m.box.position.copy(s0).addScaledVector(dir, p * 2 * U);   // 斜面にそって 2 m 動くと 1 m 上がる m.box.rotation.z = Math.PI / 6;
+    m.hand.position.copy(m.box.position).addScaledVector(dir, 3.2);
+    Lab.setLine(m.rope, [m.box.position.clone().addScaledVector(dir, 0.7), m.hand.position.clone()]);
+    m.arrow.position.copy(m.hand.position); m.arrow.setDirection(dir);
+  }
+  m.arrow.setLength(F / 10 * 1.6, 0.5, 0.35);
+  m.fL.position.copy(m.hand.position).add(V(1.9, 0.6, 0)); Lab.relabel(m.fL, `引く力 ${F} N`, '#e5604a', 0.55);
+  const d = D * p, Wk = F * d;
+  Lab.relabel(fNum, `${F} N × ${d.toFixed(2)} m ＝ ${Wk.toFixed(1)} J`, '#f2a93b', 0.75);
+  Lab.relabel(hL, `${name}：荷物は ${(p * 1).toFixed(2)} m 上がった`, '#9ff0ff', 0.55);
+  $('wk-F').textContent = `${F} N`; $('wk-D').textContent = `${d.toFixed(2)} m`; $('wk-W').textContent = `${Wk.toFixed(1)} J`;
+}
+function update(dt) {
+  if (S.playing) { S.p = Math.min(1, S.p + dt / 4); if (S.p >= 1) S.playing = false; layout(); }
+}
+
+Lab.register({
+  id: 'work', title: '仕事（公式）', code: 'WORK', course: '',
+  view: { pos: new THREE.Vector3(5, 10, 26), target: new THREE.Vector3(0, 8.5, 0), min: 6, max: 50 },
+  panel: `
+  <div class="seg three" id="wk-mode"><button class="btn" data-v="direct" aria-pressed="true">そのまま</button><button class="btn" data-v="pulley" aria-pressed="false">動滑車</button><button class="btn" data-v="slope" aria-pressed="false">斜面</button></div>
+  <div class="row"><button class="btn primary" id="wk-go">1 m 持ち上げる</button></div>
+  <div class="stats"><div><small>引く力</small><b id="wk-F">—</b></div><div><small>引いた距離</small><b id="wk-D">—</b></div><div style="grid-column:1/-1"><small>した仕事</small><b id="wk-W">—</b></div></div>
+  <p class="key">仕事〔J〕＝ 力の大きさ〔N〕× 力の向きに動いた距離〔m〕</p>
+  <p class="note">重さ 20 N の荷物を 1 m 持ち上げます。動滑車や斜面を使うと、<strong>引く力は半分（10 N）になりますが、引く距離が 2 倍（2 m）</strong>になるので、仕事はどれも 20 J で同じです。これを<strong>仕事の原理</strong>といいます（滑車の重さやまさつは考えていません）。</p>`,
   init, update
 });
 })();
