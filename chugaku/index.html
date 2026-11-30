@@ -573,7 +573,7 @@ const Lab = (() => {
     const LINKS = [['手で動かす小学理科図鑑', '小学校 3〜6年', WEB ? '../shogaku/' : 'https://claude.ai/artifact/FnrwPrdQ1ksPP4aXNXxst7'],
       ['手で動かす中学理科図鑑', '中学校 1〜3年', WEB ? '../chugaku/' : 'https://claude.ai/artifact/LimWXhGWuV8wJqDWxZBTuu'],
       ['手で動かす地学図鑑', '高校 地学基礎・地学', WEB ? '../chigaku/' : 'https://claude.ai/artifact/U8SzzzW2T8duym2QAQGkY7']];
-    if (WEB) LINKS.unshift(['トップページ', '図鑑を選ぶ', '../']);
+    if (WEB) LINKS.unshift(['トップページ', '図鑑を選ぶ', '../'], ['使い方ガイド', '先生・保護者向け', '../guide/']);
     $('curriculum').insertAdjacentHTML('beforeend', `<section class="course"><h3>ほかの図鑑</h3><div class="chap"><ul>${
       LINKS.filter(l => l[0] !== SITE.title).map(l => `<li><a href="${l[2]}"${WEB ? '' : ' target="_blank" rel="noopener"'}>${l[0]}<i>${l[1]}</i></a></li>`).join('')}</ul></div></section>`);
     $('curriculum').addEventListener('click', e => { if (e.target.closest('a')) openDrawer(false); });

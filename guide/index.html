@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>使い方ガイド ― 手で動かす理科図鑑</title>
+<meta name="description" content="手で動かす理科図鑑の使い方。基本の操作、授業での使い方の例、教科書の単元との対応表、よくある質問。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* 使い方ガイド：画面では図鑑と同じ暗い色、印刷すると白い紙に黒い文字 */
+:root{
+  --ink:#0b1316; --card:#101d21; --line:#26373c; --fg:#e4edeb; --muted:#8ea3a1; --soft:#c6d4d1;
+  --amber:#f2a93b; --sea:#4fc3d4; --leaf:#7fb069;
+  --f-display:"Dela Gothic One","Zen Kaku Gothic New",system-ui,sans-serif;
+  --f-body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI",system-ui,sans-serif;
+  --f-data:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--fg);font-family:var(--f-body);font-size:16px;line-height:1.8}
+.wrap{max-width:920px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) + 28px) max(20px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 48px) max(20px,env(safe-area-inset-left,0px))}
+a{color:var(--sea)}
+.top{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;margin-bottom:28px}
+.top a.back{color:var(--fg);text-decoration:none;font-weight:700;border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.top button{font:inherit;font-weight:700;background:var(--sea);color:#06191c;border:0;border-radius:999px;padding:7px 16px;cursor:pointer}
+.eyebrow{font:500 12px var(--f-data);letter-spacing:.2em;color:var(--muted);margin:0 0 6px}
+h1{font:400 clamp(30px,6vw,46px)/1.2 var(--f-display);margin:0 0 12px;letter-spacing:.03em}
+.lead{color:var(--soft);margin:0;max-width:40em}
+nav.toc{margin:28px 0 8px;border:1px solid var(--line);border-radius:14px;padding:14px 18px}
+nav.toc b{font-size:14px;color:var(--muted)}
+nav.toc ol{margin:6px 0 0;padding-left:1.4em;columns:2;column-gap:28px}
+@media (max-width:600px){nav.toc ol{columns:1}}
+section{margin-top:44px}
+h2{font:700 24px/1.4 var(--f-body);margin:0 0 14px;padding-bottom:8px;border-bottom:2px solid var(--line)}
+h3{font:700 18px/1.5 var(--f-body);margin:22px 0 8px}
+p{margin:0 0 10px}
+ul.plain{margin:0 0 10px;padding-left:1.3em}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media (max-width:640px){.cards{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card b{display:block;font-size:17px;margin-bottom:4px}
+.card p{color:var(--soft);font-size:15px;margin:0}
+.card .tag{display:inline-block;font:500 12px var(--f-data);letter-spacing:.1em;color:var(--amber);margin-bottom:4px}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:6px 0 12px}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:500;font-size:13px;white-space:nowrap}
+td.op{white-space:nowrap;font-weight:700}
+kbd{font:500 13px var(--f-data);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:1px 6px;background:#0f1a1e}
+.screen{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0 14px}
+@media (max-width:640px){.screen{grid-template-columns:1fr}}
+.screen div{border-top:3px solid var(--sea);padding-top:8px}
+.screen b{display:block}
+.screen span{color:var(--soft);font-size:15px}
+.lesson{border-left:4px solid var(--leaf);padding:4px 0 4px 14px;margin:14px 0}
+.lesson b{display:block;font-size:17px}
+.lesson .lv{font:500 12px var(--f-data);letter-spacing:.1em;color:var(--leaf)}
+.lesson ol{margin:6px 0 0;padding-left:1.3em;color:var(--soft)}
+/* 単元の対応表 */
+.site{margin-top:26px}
+.site h3{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+.site h3 small{font:500 13px var(--f-data);color:var(--muted)}
+.site h3 a{font-size:14px;font-weight:500}
+.site.el h3{color:var(--leaf)} .site.jh h3{color:var(--sea)} .site.hs h3{color:var(--amber)}
+.course{margin:10px 0 18px}
+.course h4{font:700 16px var(--f-body);margin:0 0 4px;color:var(--fg)}
+.units td:first-child{color:var(--muted);font-size:13px;width:9.5em}
+.units td:last-child{width:12em}
+.units a{text-decoration:none}
+.units a:hover{text-decoration:underline}
+@media (max-width:640px){
+  td.op,th{white-space:normal}
+  th,td{padding:7px 6px}
+  .units,.units tbody,.units tr,.units td{display:block;width:auto!important}
+  .units tr{border-bottom:1px solid var(--line);padding:8px 0}
+  .units td{border:0;padding:0}
+  .units td:first-child{font-size:12px}
+  .units td:last-child::before{content:"→ ";color:var(--muted)}
+}
+details.faq{border:1px solid var(--line);border-radius:12px;padding:10px 16px;margin:10px 0;background:var(--card)}
+details.faq summary{cursor:pointer;font-weight:700}
+details.faq p{color:var(--soft);margin:8px 0 2px}
+.fb{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;border:1px solid var(--sea);border-radius:14px;padding:16px 18px}
+.fb p{margin:0;max-width:34em;color:var(--soft)}
+.fb a{font-weight:700;background:var(--sea);color:#06191c;text-decoration:none;border-radius:999px;padding:9px 18px;white-space:nowrap}
+footer{margin-top:44px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.print-only{display:none}
+/* 印刷：白い紙・黒文字・リンクのボタンは消す */
+@media print{
+  :root{--ink:#fff;--card:#fff;--line:#bbb;--fg:#111;--muted:#555;--soft:#222;--sea:#0a6b78;--leaf:#3d7a2a;--amber:#a5600a;color-scheme:light}
+  body{font-size:11pt;line-height:1.6}
+  .wrap{max-width:none;padding:0}
+  .top,nav.toc,.fb a{display:none}
+  .print-only{display:block}
+  section{margin-top:22px;break-inside:auto}
+  h2{break-after:avoid}
+  .card,.lesson,details.faq,tr{break-inside:avoid}
+  details.faq{border:0;padding:0}
+  details.faq summary{list-style:none}
+  details.faq summary::-webkit-details-marker{display:none}
+  kbd{background:#fff}
+  a{text-decoration:none}
+}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <a class="back" href="../">← トップページ</a>
+    <button type="button" onclick="document.querySelectorAll('details').forEach(d=>d.open=true);print()">印刷する</button>
+  </div>
+
+  <header>
+    <p class="eyebrow">GUIDE · 先生・保護者・みなさんへ</p>
+    <h1>使い方ガイド</h1>
+    <p class="lead">「手で動かす理科図鑑」は、教科書の図を指やマウスで動かせる3Dにした、無料の学習サイトです。ここでは、基本の操作と、授業や家庭学習での使い方を紹介します。</p>
+    <p class="print-only">サイトのアドレス：https://kotetu-wq.github.io/rika-zukan/</p>
+  </header>
+
+  <nav class="toc" aria-label="もくじ">
+    <b>もくじ</b>
+    <ol>
+      <li><a href="#about">この図鑑でできること</a></li>
+      <li><a href="#need">使うために必要なもの</a></li>
+      <li><a href="#screen">画面の見方</a></li>
+      <li><a href="#ops">動かし方</a></li>
+      <li><a href="#class">授業での使い方の例</a></li>
+      <li><a href="#units">教科書の単元との対応表</a></li>
+      <li><a href="#faq">よくある質問</a></li>
+      <li><a href="#feedback">意見の送り方</a></li>
+    </ol>
+  </nav>
+
+  <section id="about">
+    <h2>1. この図鑑でできること</h2>
+    <div class="cards">
+      <div class="card"><span class="tag">3つの図鑑</span><b>小学・中学・高校地学</b><p>小学校3〜6年の理科、中学校1〜3年の理科、高校の地学基礎・地学の内容が入っています。</p></div>
+      <div class="card"><span class="tag">さわって動かす</span><b>見る向きを自由に変えられる</b><p>回したり近づいたりして、教科書の図では見えない横や裏側から観察できます。</p></div>
+      <div class="card"><span class="tag">条件を変える</span><b>実験のように試せる</b><p>レンズの位置、電池の数、断層のずれ方などを変えると、結果がその場で変わります。</p></div>
+      <div class="card"><span class="tag">無料</span><b>登録・ログインなし</b><p>アプリのインストールも必要ありません。アドレスを開くだけで使えます。広告もありません。</p></div>
+    </div>
+  </section>
+
+  <section id="need">
+    <h2>2. 使うために必要なもの</h2>
+    <ul class="plain">
+      <li><b>インターネットにつながった機器</b>：パソコン、タブレット（iPad・Chromebook・Androidなど）、スマートフォン。</li>
+      <li><b>ふつうのブラウザ</b>：Chrome、Safari、Edge など。新しめの版をおすすめします。</li>
+      <li>大きな画面ほど見やすいです。授業ではタブレットか、電子黒板・プロジェクターへの映写がおすすめです。</li>
+    </ul>
+    <p>学校の端末では、ネットのフィルタで開けない場合があります。授業の前に、児童・生徒と同じ端末で一度開けるか確かめておくと安心です。</p>
+  </section>
+
+  <section id="screen">
+    <h2>3. 画面の見方</h2>
+    <div class="screen">
+      <div><b>上のバー</b><span>左のボタンで<b style="display:inline">単元一覧</b>をひらきます。「文字」の中・大・特大で文字の大きさを変えられます。「意見を送る」もここにあります。</span></div>
+      <div><b>まん中の3D</b><span>動く模型です。指やマウスで回したり、近づいたりできます。</span></div>
+      <div><b>パネル</b><span>パソコンでは右側、スマホでは下にあります。説明と、条件を変えるボタン・スライダーが入っています。スマホでは「たたむ」で小さくできます。</span></div>
+    </div>
+    <p>画面の左下（スマホでは「ひらく」を押すと出ます）には<b>カメラ操作</b>のボタンがあります。見失ったときは「もどす」を押すと、最初の向きに戻ります。</p>
+  </section>
+
+  <section id="ops">
+    <h2>4. 動かし方</h2>
+    <h3>タブレット・スマホ</h3>
+    <table>
+      <tr><th>やりたいこと</th><th>操作</th></tr>
+      <tr><td>回す</td><td class="op">指1本でなぞる</td></tr>
+      <tr><td>近づく・離れる</td><td class="op">指2本でひろげる・ちぢめる</td></tr>
+      <tr><td>横にずらす</td><td class="op">指2本で同じ向きになぞる</td></tr>
+      <tr><td>見たい場所を真ん中に</td><td class="op">そこを2回タップ</td></tr>
+      <tr><td>最初の向きに戻す</td><td class="op">カメラ操作の「もどす」</td></tr>
+    </table>
+    <h3>パソコン</h3>
+    <table>
+      <tr><th>やりたいこと</th><th>マウス</th><th>キーボード</th></tr>
+      <tr><td>回す</td><td class="op">左ボタンでドラッグ</td><td><kbd>Q</kbd> <kbd>E</kbd></td></tr>
+      <tr><td>近づく・離れる</td><td class="op">ホイール</td><td><kbd>＋</kbd> <kbd>−</kbd></td></tr>
+      <tr><td>前後左右に動く</td><td class="op">右ボタン（または Shift＋左）でドラッグ</td><td><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> または矢印キー</td></tr>
+      <tr><td>上から見る・横から見る</td><td class="op">上下にドラッグ</td><td><kbd>Z</kbd> <kbd>X</kbd></td></tr>
+      <tr><td>高さを変える</td><td class="op">―</td><td><kbd>R</kbd> <kbd>F</kbd></td></tr>
+      <tr><td>見たい場所を真ん中に</td><td class="op">ダブルクリック</td><td>―</td></tr>
+      <tr><td>最初の向きに戻す</td><td class="op">「もどす」ボタン</td><td><kbd>H</kbd></td></tr>
+    </table>
+    <h3>条件を変える</h3>
+    <p>パネルのボタンやスライダーを動かすと、3Dの模型がすぐに変わります。単元によっては、上の切りかえボタンで「モード」を選べます（例：凸レンズ⇔凹レンズ、直列⇔並列）。</p>
+  </section>
+
+  <section id="class">
+    <h2>5. 授業での使い方の例</h2>
+    <div class="lesson"><span class="lv">導入 ・ 5分</span><b>「なぜだろう？」を引き出す</b>
+      <ol><li>先生が電子黒板に映して、結果だけを見せる（例：断層がずれて津波が起きる）。</li><li>「どうしてこうなったと思う？」と問いかけ、予想を出してもらう。</li></ol></div>
+    <div class="lesson"><span class="lv">展開 ・ 15〜20分</span><b>班で条件を変えて比べる</b>
+      <ol><li>班ごとにタブレットで同じ単元をひらく（アドレスの最後に <code>#単元名</code> が付いたリンクを配ると、その単元から始まります）。</li><li>「1つだけ条件を変える」と決めて試し、結果をワークシートに記録する。</li><li>班ごとに見つけたきまりを発表し合う。</li></ol></div>
+    <div class="lesson"><span class="lv">まとめ・復習</span><b>教科書の図と見比べる</b>
+      <ol><li>教科書の図と同じ向きにカメラを合わせてみる。</li><li>別の向きから見ると何がわかるかを、ことばで説明させる。</li></ol></div>
+    <div class="lesson"><span class="lv">家庭学習</span><b>家で自分のペースで</b>
+      <ol><li>授業で使った単元のリンクを配っておくと、家のスマホやタブレットで復習できます。</li><li>ログインがいらないので、保護者の方の準備は不要です。</li></ol></div>
+    <p>3Dの動きは、しくみをわかりやすくするための<b>簡易モデル</b>です。実際の大きさ・速さ・時間とはちがうところがあるので、実際の観察・実験と組み合わせて使ってください。</p>
+  </section>
+
+  <section id="units">
+    <h2>6. 教科書の単元との対応表</h2>
+    <p>左が学習指導要領の項目、右がひらく3D単元です。右側を押すと、その単元から始まります（同じ3D単元をいくつかの項目で使っているものもあります）。</p>
+    <div class="site el"><h3>手で動かす小学理科図鑑<small>小学校 3〜6年・37項目</small><a href="../shogaku/">図鑑をひらく →</a></h3><div class="course"><h4>3年</h4><table class="units"><tbody><tr><td>物と力</td><td>物と重さ</td><td><a href="../shogaku/#force">力のはたらき</a></td></tr><tr><td>物と力</td><td>風とゴムの力のはたらき</td><td><a href="../shogaku/#motion">運動とエネルギー</a></td></tr><tr><td>光・音・磁石・電気</td><td>光の性質（日光と鏡）</td><td><a href="../shogaku/#light">光の性質</a></td></tr><tr><td>光・音・磁石・電気</td><td>音の性質</td><td><a href="../shogaku/#sound">音の性質</a></td></tr><tr><td>光・音・磁石・電気</td><td>磁石の性質</td><td><a href="../shogaku/#magnet">磁石と電流</a></td></tr><tr><td>光・音・磁石・電気</td><td>電気の通り道</td><td><a href="../shogaku/#circuit">電気の回路</a></td></tr><tr><td>生き物と太陽</td><td>昆虫のからだと育ち</td><td><a href="../shogaku/#animals">動物のからだとなかま</a></td></tr><tr><td>生き物と太陽</td><td>植物の育ちとからだのつくり</td><td><a href="../shogaku/#plant">植物のつくりとはたらき</a></td></tr><tr><td>生き物と太陽</td><td>太陽と地面のようす（かげ）</td><td><a href="../shogaku/#seasons">季節と太陽</a></td></tr></tbody></table></div><div class="course"><h4>4年</h4><table class="units"><tbody><tr><td>空気・水・温度</td><td>とじこめた空気と水</td><td><a href="../shogaku/#matter">物質のすがた</a></td></tr><tr><td>空気・水・温度</td><td>金属・水・空気と温度</td><td><a href="../shogaku/#matter">物質のすがた</a></td></tr><tr><td>空気・水・温度</td><td>水のすがた（三態）</td><td><a href="../shogaku/#matter">物質のすがた</a></td></tr><tr><td>電気</td><td>電流のはたらき（直列と並列）</td><td><a href="../shogaku/#circuit">電気の回路</a></td></tr><tr><td>人の体と生き物</td><td>人の体のつくりと運動</td><td><a href="../shogaku/#body">人の体のつくりとはたらき</a></td></tr><tr><td>人の体と生き物</td><td>季節と生き物（植物の育ち）</td><td><a href="../shogaku/#plant">植物のつくりとはたらき</a></td></tr><tr><td>地球と天気</td><td>雨水のゆくえと地面のようす</td><td><a href="../shogaku/#river">流れる水のはたらき</a></td></tr><tr><td>地球と天気</td><td>天気のようす</td><td><a href="../shogaku/#cloud">天気の変化と雲</a></td></tr><tr><td>地球と天気</td><td>月と星</td><td><a href="../shogaku/#moon">月と太陽</a></td></tr></tbody></table></div><div class="course"><h4>5年</h4><table class="units"><tbody><tr><td>物と力・電気</td><td>物のとけ方</td><td><a href="../shogaku/#solution">水溶液</a></td></tr><tr><td>物と力・電気</td><td>ふりこの運動</td><td><a href="../shogaku/#motion">運動とエネルギー</a></td></tr><tr><td>物と力・電気</td><td>電流がつくる磁力（電磁石）</td><td><a href="../shogaku/#magnet">磁石と電流</a></td></tr><tr><td>生命のつながり</td><td>植物の発芽・成長・結実</td><td><a href="../shogaku/#plant">植物のつくりとはたらき</a></td></tr><tr><td>生命のつながり</td><td>動物の誕生（メダカ・人）</td><td><a href="../shogaku/#animals">動物のからだとなかま</a></td></tr><tr><td>地球と天気</td><td>流れる水のはたらき</td><td><a href="../shogaku/#river">流れる水のはたらき</a></td></tr><tr><td>地球と天気</td><td>天気の変化</td><td><a href="../shogaku/#cloud">天気の変化と雲</a></td></tr><tr><td>地球と天気</td><td>台風と天気</td><td><a href="../shogaku/#weather">前線・低気圧・台風</a></td></tr></tbody></table></div><div class="course"><h4>6年</h4><table class="units"><tbody><tr><td>物の性質と変化</td><td>物の燃え方</td><td><a href="../shogaku/#reaction">化学変化と原子・分子</a></td></tr><tr><td>物の性質と変化</td><td>水溶液の性質</td><td><a href="../shogaku/#solution">水溶液</a></td></tr><tr><td>物の性質と変化</td><td>てこのしくみ</td><td><a href="../shogaku/#force">力のはたらき</a></td></tr><tr><td>物の性質と変化</td><td>電気の利用（発電・蓄電）</td><td><a href="../shogaku/#magnet">磁石と電流</a></td></tr><tr><td>生物のからだと環境</td><td>人の体のつくりとはたらき</td><td><a href="../shogaku/#body">人の体のつくりとはたらき</a></td></tr><tr><td>生物のからだと環境</td><td>植物の養分と水の通り道</td><td><a href="../shogaku/#plant">植物のつくりとはたらき</a></td></tr><tr><td>生物のからだと環境</td><td>生物と環境（食物連鎖）</td><td><a href="../shogaku/#ecosystem">生物と環境</a></td></tr><tr><td>地球と宇宙</td><td>土地のつくりと変化（地層）</td><td><a href="../shogaku/#strata">地層のでき方と読み解き方</a></td></tr><tr><td>地球と宇宙</td><td>火山と地震</td><td><a href="../shogaku/#volcano">火山とマグマ・火成岩</a></td></tr><tr><td>地球と宇宙</td><td>地震と断層</td><td><a href="../shogaku/#fault">断層と地震</a></td></tr><tr><td>地球と宇宙</td><td>月と太陽</td><td><a href="../shogaku/#moon">月と太陽</a></td></tr></tbody></table></div></div>
+<div class="site jh"><h3>手で動かす中学理科図鑑<small>中学校 1〜3年・40項目</small><a href="../chugaku/">図鑑をひらく →</a></h3><div class="course"><h4>中学1年</h4><table class="units"><tbody><tr><td>いろいろな生物とその共通点</td><td>植物のからだのつくりとなかま</td><td><a href="../chugaku/#plant">植物のつくりとはたらき</a></td></tr><tr><td>いろいろな生物とその共通点</td><td>動物のからだのつくりとなかま</td><td><a href="../chugaku/#animals">動物のからだとなかま</a></td></tr><tr><td>身のまわりの物質</td><td>物質の性質と密度</td><td><a href="../chugaku/#matter">物質のすがた</a></td></tr><tr><td>身のまわりの物質</td><td>気体の発生と性質</td><td><a href="../chugaku/#reaction">化学変化と原子・分子</a></td></tr><tr><td>身のまわりの物質</td><td>水溶液・溶解度と再結晶</td><td><a href="../chugaku/#solution">水溶液</a></td></tr><tr><td>身のまわりの物質</td><td>状態変化と粒子のようす</td><td><a href="../chugaku/#matter">物質のすがた</a></td></tr><tr><td>身近な物理現象</td><td>光の反射・屈折と凸レンズ</td><td><a href="../chugaku/#light">光の性質</a></td></tr><tr><td>身近な物理現象</td><td>音の性質</td><td><a href="../chugaku/#sound">音の性質</a></td></tr><tr><td>身近な物理現象</td><td>力のはたらき・ばねののび</td><td><a href="../chugaku/#force">力のはたらき</a></td></tr><tr><td>大地の成り立ちと変化</td><td>火山と火成岩</td><td><a href="../chugaku/#volcano">火山とマグマ・火成岩</a></td></tr><tr><td>大地の成り立ちと変化</td><td>地震のゆれの伝わり方</td><td><a href="../chugaku/#seismic">地震波と震源の求め方</a></td></tr><tr><td>大地の成り立ちと変化</td><td>地震と断層</td><td><a href="../chugaku/#fault">断層と地震</a></td></tr><tr><td>大地の成り立ちと変化</td><td>プレートの動きと地震・火山</td><td><a href="../chugaku/#plates">プレートの運動</a></td></tr><tr><td>大地の成り立ちと変化</td><td>地層の重なりと過去のようす</td><td><a href="../chugaku/#strata">地層のでき方と読み解き方</a></td></tr></tbody></table></div><div class="course"><h4>中学2年</h4><table class="units"><tbody><tr><td>化学変化と原子・分子</td><td>分解・化合と原子・分子</td><td><a href="../chugaku/#reaction">化学変化と原子・分子</a></td></tr><tr><td>化学変化と原子・分子</td><td>酸化と還元・質量保存の法則</td><td><a href="../chugaku/#reaction">化学変化と原子・分子</a></td></tr><tr><td>生物のからだのつくりとはたらき</td><td>細胞のつくり</td><td><a href="../chugaku/#cell">細胞と遺伝</a></td></tr><tr><td>生物のからだのつくりとはたらき</td><td>光合成・呼吸・蒸散</td><td><a href="../chugaku/#plant">植物のつくりとはたらき</a></td></tr><tr><td>生物のからだのつくりとはたらき</td><td>消化と吸収・呼吸・血液の循環</td><td><a href="../chugaku/#body">人の体のつくりとはたらき</a></td></tr><tr><td>生物のからだのつくりとはたらき</td><td>刺激と反応</td><td><a href="../chugaku/#body">人の体のつくりとはたらき</a></td></tr><tr><td>電流とその利用</td><td>回路と電流・電圧、オームの法則</td><td><a href="../chugaku/#circuit">電気の回路</a></td></tr><tr><td>電流とその利用</td><td>電流と磁界・モーター・電磁誘導</td><td><a href="../chugaku/#magnet">磁石と電流</a></td></tr><tr><td>気象とその変化</td><td>湿度と雲のでき方</td><td><a href="../chugaku/#cloud">天気の変化と雲</a></td></tr><tr><td>気象とその変化</td><td>前線と天気の変化</td><td><a href="../chugaku/#weather">前線・低気圧・台風</a></td></tr><tr><td>気象とその変化</td><td>日本の天気と季節風</td><td><a href="../chugaku/#cloud">天気の変化と雲</a></td></tr></tbody></table></div><div class="course"><h4>中学3年</h4><table class="units"><tbody><tr><td>化学変化とイオン</td><td>電解質とイオン・電気分解</td><td><a href="../chugaku/#ions">化学変化とイオン</a></td></tr><tr><td>化学変化とイオン</td><td>化学変化と電池</td><td><a href="../chugaku/#ions">化学変化とイオン</a></td></tr><tr><td>化学変化とイオン</td><td>酸・アルカリと中和</td><td><a href="../chugaku/#ions">化学変化とイオン</a></td></tr><tr><td>生命の連続性</td><td>細胞分裂と生物の成長</td><td><a href="../chugaku/#cell">細胞と遺伝</a></td></tr><tr><td>生命の連続性</td><td>遺伝の規則性と遺伝子</td><td><a href="../chugaku/#cell">細胞と遺伝</a></td></tr><tr><td>運動とエネルギー</td><td>水圧と浮力・力の合成と分解</td><td><a href="../chugaku/#force">力のはたらき</a></td></tr><tr><td>運動とエネルギー</td><td>物体の運動</td><td><a href="../chugaku/#motion">運動とエネルギー</a></td></tr><tr><td>運動とエネルギー</td><td>仕事とエネルギー</td><td><a href="../chugaku/#motion">運動とエネルギー</a></td></tr><tr><td>地球と宇宙</td><td>天体の日周運動</td><td><a href="../chugaku/#sky">天球と日周運動</a></td></tr><tr><td>地球と宇宙</td><td>季節の変化と年周運動</td><td><a href="../chugaku/#seasons">季節と太陽</a></td></tr><tr><td>地球と宇宙</td><td>月の満ち欠けと日食・月食</td><td><a href="../chugaku/#moon">月と太陽</a></td></tr><tr><td>地球と宇宙</td><td>太陽系の惑星と金星の見え方</td><td><a href="../chugaku/#orbits">太陽系の惑星</a></td></tr><tr><td>地球と宇宙</td><td>太陽のすがた</td><td><a href="../chugaku/#sun">太陽のすがた</a></td></tr><tr><td>自然と人間</td><td>食物連鎖と生態系のつり合い</td><td><a href="../chugaku/#ecosystem">生物と環境</a></td></tr><tr><td>自然と人間</td><td>炭素の循環と分解者</td><td><a href="../chugaku/#ecosystem">生物と環境</a></td></tr></tbody></table></div></div>
+<div class="site hs"><h3>手で動かす地学図鑑<small>高校 地学基礎・地学・37項目</small><a href="../chigaku/">図鑑をひらく →</a></h3><div class="course"><h4>地学基礎</h4><table class="units"><tbody><tr><td>地球のすがた</td><td>地球の形と大きさ</td><td><a href="../chigaku/#shape">地球の形と大きさ</a></td></tr><tr><td>地球のすがた</td><td>地球の内部構造と地震波</td><td><a href="../chigaku/#interior">地球の内部構造と地震波</a></td></tr><tr><td>地球のすがた</td><td>プレートの運動</td><td><a href="../chigaku/#plates">プレートの運動</a></td></tr><tr><td>活動する地球</td><td>断層と地震</td><td><a href="../chigaku/#fault">断層と地震</a></td></tr><tr><td>活動する地球</td><td>地震波と震源の求め方</td><td><a href="../chigaku/#seismic">地震波と震源の求め方</a></td></tr><tr><td>活動する地球</td><td>海溝型地震と津波（断層→津波）</td><td><a href="../chigaku/#quaketsunami">海溝型地震と津波</a></td></tr><tr><td>活動する地球</td><td>火山とマグマ・火成岩</td><td><a href="../chigaku/#volcano">火山とマグマ・火成岩</a></td></tr><tr><td>移り変わる地球</td><td>地層のでき方と読み解き方</td><td><a href="../chigaku/#strata">地層のでき方と読み解き方</a></td></tr><tr><td>移り変わる地球</td><td>化石と地質時代</td><td><a href="../chigaku/#timeline">地質時代と生物の変遷</a></td></tr><tr><td>移り変わる地球</td><td>生物の変遷と大量絶滅</td><td><a href="../chigaku/#timeline">地質時代と生物の変遷</a></td></tr><tr><td>大気と海洋</td><td>大気の構造</td><td><a href="../chigaku/#atmos">大気の構造と熱収支</a></td></tr><tr><td>大気と海洋</td><td>地球の熱収支</td><td><a href="../chigaku/#atmos">大気の構造と熱収支</a></td></tr><tr><td>大気と海洋</td><td>大気の大循環</td><td><a href="../chigaku/#circulation">大気の大循環と風</a></td></tr><tr><td>大気と海洋</td><td>海洋の構造と海流</td><td><a href="../chigaku/#ocean">海洋の構造と海流</a></td></tr><tr><td>宇宙と太陽系</td><td>宇宙の誕生と銀河</td><td><a href="../chigaku/#cosmos">銀河と宇宙の膨張</a></td></tr><tr><td>宇宙と太陽系</td><td>太陽のすがた</td><td><a href="../chigaku/#sun">太陽のすがた</a></td></tr><tr><td>宇宙と太陽系</td><td>太陽系の惑星</td><td><a href="../chigaku/#orbits">太陽系の惑星</a></td></tr><tr><td>自然環境と災害</td><td>津波と波の伝わり方</td><td><a href="../chigaku/#water">津波と波の伝わり方</a></td></tr><tr><td>自然環境と災害</td><td>海溝型地震と津波（断層→津波）</td><td><a href="../chigaku/#quaketsunami">海溝型地震と津波</a></td></tr><tr><td>自然環境と災害</td><td>気象災害（大雨・台風・高潮）</td><td><a href="../chigaku/#weather">前線・低気圧・台風</a></td></tr></tbody></table></div><div class="course"><h4>地学</h4><table class="units"><tbody><tr><td>地球の構造と活動</td><td>走時曲線とシャドーゾーン</td><td><a href="../chigaku/#interior">地球の内部構造と地震波</a></td></tr><tr><td>地球の構造と活動</td><td>アイソスタシー</td><td><a href="../chigaku/#isostasy">アイソスタシー</a></td></tr><tr><td>地球の構造と活動</td><td>地磁気と古地磁気</td><td><a href="../chigaku/#magnetism">地磁気と古地磁気</a></td></tr><tr><td>地球の構造と活動</td><td>ホットスポット</td><td><a href="../chigaku/#hotspot">ホットスポット</a></td></tr><tr><td>地球の構造と活動</td><td>変成作用と変成岩</td><td><a href="../chigaku/#minerals">鉱物と結晶・変成岩</a></td></tr><tr><td>地球の構造と活動</td><td>鉱物と結晶</td><td><a href="../chigaku/#minerals">鉱物と結晶・変成岩</a></td></tr><tr><td>地球の歴史</td><td>地層の対比と年代測定</td><td><a href="../chigaku/#dating">地層の対比と年代測定</a></td></tr><tr><td>地球の歴史</td><td>日本列島の成り立ち</td><td><a href="../chigaku/#japan">日本列島の成り立ち</a></td></tr><tr><td>大気と海洋</td><td>気圧と風（転向力・地衡風）</td><td><a href="../chigaku/#circulation">大気の大循環と風</a></td></tr><tr><td>大気と海洋</td><td>前線と温帯低気圧</td><td><a href="../chigaku/#weather">前線・低気圧・台風</a></td></tr><tr><td>大気と海洋</td><td>台風</td><td><a href="../chigaku/#weather">前線・低気圧・台風</a></td></tr><tr><td>大気と海洋</td><td>エルニーニョ現象</td><td><a href="../chigaku/#ocean">海洋の構造と海流</a></td></tr><tr><td>宇宙</td><td>天球と天体の日周運動</td><td><a href="../chigaku/#sky">天球と日周運動</a></td></tr><tr><td>宇宙</td><td>ケプラーの法則と惑星の見え方</td><td><a href="../chigaku/#orbits">太陽系の惑星</a></td></tr><tr><td>宇宙</td><td>恒星の性質とHR図</td><td><a href="../chigaku/#stars">恒星の性質と進化</a></td></tr><tr><td>宇宙</td><td>恒星の進化</td><td><a href="../chigaku/#stars">恒星の性質と進化</a></td></tr><tr><td>宇宙</td><td>銀河系と宇宙の膨張</td><td><a href="../chigaku/#cosmos">銀河と宇宙の膨張</a></td></tr></tbody></table></div></div>
+  </section>
+
+  <section id="faq">
+    <h2>7. よくある質問</h2>
+    <details class="faq"><summary>3Dが表示されない・まっ黒のまま</summary><p>ブラウザを新しい版に更新するか、別のブラウザ（Chrome・Safari・Edge）で開いてみてください。とても古い機器では3D表示（WebGL）に対応していないことがあります。</p></details>
+    <details class="faq"><summary>動きが重い・カクカクする</summary><p>ほかのタブやアプリを閉じてみてください。それでも重いときは、単元を切りかえたり、ページを読みこみ直したりすると軽くなることがあります。</p></details>
+    <details class="faq"><summary>文字が小さくて読みにくい</summary><p>上のバーの「文字」で「大」か「特大」を選んでください。選んだ大きさは、次に開いたときも残ります。</p></details>
+    <details class="faq"><summary>どこを見ているかわからなくなった</summary><p>カメラ操作の「もどす」（キーボードなら <kbd>H</kbd>）で、最初の向きに戻ります。</p></details>
+    <details class="faq"><summary>特定の単元を直接ひらくリンクを配りたい</summary><p>その単元をひらいたときのアドレス（最後が <code>#light</code> などになっているもの）をそのまま配ってください。下の対応表のリンクも使えます。</p></details>
+    <details class="faq"><summary>お金はかかりますか？ 個人情報は集めていますか？</summary><p>無料です。登録やログインはなく、名前などの個人情報も集めていません。「意見を送る」で送られた内容だけが届きます（名前は書かなくてだいじょうぶです）。</p></details>
+    <details class="faq"><summary>インターネットにつながっていなくても使えますか？</summary><p>3Dの部品をインターネットから読みこむため、つながっている必要があります。</p></details>
+  </section>
+
+  <section id="feedback">
+    <h2>8. 意見の送り方</h2>
+    <div class="fb">
+      <p>「わかりにくい」「まちがいを見つけた」「こんな単元がほしい」「授業でこう使った」など、なんでもお送りください。図鑑の中の「意見を送る」ボタンからも送れます。いただいた意見をもとに直していきます。</p>
+      <a href="https://docs.google.com/forms/d/e/1FAIpQLSfLMGMa20oGSrX0KlFaYoCzSdn1ohmjFKZb23-PT3-uJqcgXw/viewform" target="_blank" rel="noopener">意見を送る</a>
+    </div>
+  </section>
+
+  <footer>手で動かす理科図鑑　https://kotetu-wq.github.io/rika-zukan/</footer>
+</div>
+</html>

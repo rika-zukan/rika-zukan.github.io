@@ -38,7 +38,8 @@ a.card .count b{display:block;font:500 26px var(--f-data);color:var(--fg)}
 a.card .go{margin-top:auto;align-self:flex-start;font-weight:700;font-size:16px;background:var(--c);color:#0b1316;border-radius:999px;padding:9px 18px}
 a.card svg{position:absolute;right:-18px;top:-18px;width:120px;height:120px;opacity:.18}
 .el{--c:var(--leaf)} .jh{--c:var(--sea)} .hs{--c:var(--amber)}
-section h2.sec{font:700 20px var(--f-body);margin:0 0 12px}
+section h2.sec{font:700 20px var(--f-body);margin:0 0 12px;display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+section h2.sec a.guide{font-size:15px;font-weight:500;color:var(--sea)}
 .how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
 @media (max-width:860px){.how{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:480px){.how{grid-template-columns:1fr}}
@@ -88,7 +89,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);paddin
   </nav>
 
   <section>
-    <h2 class="sec">使い方</h2>
+    <h2 class="sec">使い方 <a class="guide" href="./guide/">くわしい使い方ガイド（先生・保護者向け・印刷できます）→</a></h2>
     <div class="how">
       <div><b>1. 単元を選ぶ</b><span>左上のボタンから、学年ごとの単元一覧をひらけます。</span></div>
       <div><b>2. 動かして見る</b><span>指やマウスでドラッグすると回転、2本指やホイールでズーム。2回タップでそこを中心にできます。</span></div>
